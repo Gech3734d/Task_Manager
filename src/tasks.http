@@ -1,0 +1,161 @@
+### Student Task Manager API – REST Client Tests
+
+@baseUrl = http://localhost:3000/api
+
+# Replace this after login with the real access_token
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmZWEwZjgxYS0xODk4LTRjMzItYmZiNS1mMTc3ZmU3YzlmY2MiLCJlbWFpbCI6InNhcmFAZXhhbXBsZS5jb20iLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NjI0MDY4NiwiZXhwIjoxNzk2MjQxNTg2fQ.Qf3wH_kN6fJr_KN-OwQFmskvTkidv7l6YZcwUK87QLA
+
+### 1. REGISTER USER
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sara",
+  "email": "sara@example.com",
+  "password": "StrongPassword123"
+}
+
+###
+
+### 2. LOGIN USER
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "sara@example.com",
+  "password": "StrongPassword123"
+}
+
+###
+
+### 3. LOGIN WITH WRONG PASSWORD
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "sara@example.com",
+  "password": "WrongPassword123"
+}
+
+###
+
+### 4. REGISTER WITH INVALID EMAIL
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sara",
+  "email": "invalid-email",
+  "password": "StrongPassword123"
+}
+
+###
+
+### 5. REGISTER WITH SHORT PASSWORD
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sara",
+  "email": "another@example.com",
+  "password": "123"
+}
+
+###
+
+### 6. REGISTER WITH EXTRA ROLE FIELD
+# The public registration DTO should reject unexpected fields.
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sara",
+  "email": "role-test@example.com",
+  "password": "StrongPassword123",
+  "role": "staff"
+}
+
+###
+
+### 7. CREATE TASK WITHOUT TOKEN
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Finish backend assignment",
+  "description": "Test JWT protection"
+}
+
+###
+
+### 8. CREATE TASK WITH TOKEN
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Finish backend assignment",
+  "description": "Test authentication and file upload"
+}
+
+###
+
+### 9. GET MY TASKS WITHOUT TOKEN
+GET {{baseUrl}}/tasks/mine
+
+###
+
+### 10. GET MY TASKS WITH TOKEN
+GET {{baseUrl}}/tasks/mine
+Authorization: Bearer {{accessToken}}
+
+###
+
+### 11. GET ALL TASKS AS NORMAL USER
+# Expected: 403 Forbidden when this route requires staff role.
+GET {{baseUrl}}/tasks/all
+Authorization: Bearer {{accessToken}}
+
+###
+
+### 12. CREATE TASK WITH INVALID TITLE
+# Expected: 400 Bad Request because title must be at least 3 characters.
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Hi",
+  "description": "Invalid short title"
+}
+
+###
+
+### 13. CREATE TASK WITH MISSING TITLE
+# Expected: 400 Bad Request.
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "description": "There is no title"
+}
+
+###
+
+### 14. CREATE TASK WITH EXTRA FIELD
+# Expected: 400 Bad Request when whitelist + forbidNonWhitelisted are enabled.
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Test extra field",
+  "ownerId": "someone-else"
+}
+
+###
+
+### 15. CHECK UNKNOWN ROUTE
+# Expected: 404 Not Found unless you create a root controller route.
+GET {{baseUrl}}

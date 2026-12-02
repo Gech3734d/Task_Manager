@@ -1,0 +1,24 @@
+@baseUrl = http://localhost:3000/api
+YOUR_ACCESS_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmZWEwZjgxYS0xODk4LTRjMzItYmZiNS1mMTc3ZmU3YzlmY2MiLCJlbWFpbCI6InNhcmFAZXhhbXBsZS5jb20iLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NjIzOTU5MSwiZXhwIjoxNzk2MjQwNDkxfQ.KBPJDFifUrDMo2v-15_qDvJUakrBqeb_-ko8wH2I63g
+### Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sara",
+  "email": "sara@example.com",
+  "password": "StrongPassword123"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "sara@example.com",
+  "password": "StrongPassword123"
+}
+
+### Get current user profile
+GET {{baseUrl}}/auth/me
+Authorization: Bearer YOUR_ACCESS_TOKEN

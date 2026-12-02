@@ -1,0 +1,14 @@
+@baseUrl = http://localhost:3000/api
+@token = YOUR_ACCESS_TOKEN
+
+### Upload a file and attach it to a task
+POST {{baseUrl}}/uploads/YOUR_TASK_ID
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=MyBoundary
+
+--MyBoundary
+Content-Disposition: form-data; name="file"; filename="document.pdf"
+Content-Type: application/pdf
+
+< ./document.pdf
+--MyBoundary--
